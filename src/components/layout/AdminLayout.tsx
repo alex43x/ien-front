@@ -12,6 +12,7 @@ import {
   Layers,
   LogOut,
   Menu,
+  Clapperboard,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { ThemeToggle } from "../ui/ThemeToggle";
@@ -27,6 +28,7 @@ const NAV_ITEMS = [
   { label: "Plantillas", path: "/admin/plantillas", icon: Mail, roles: ['admin_general'] as string[] },
   { label: "Grupos", path: "/admin/grupos", icon: Layers, roles: ['admin_general'] as string[] },
   { label: "Usuarios", path: "/admin/usuarios", icon: Shield, roles: ['admin_general', 'admin_negocio'] as string[] },
+  { label: "Simulación", path: "/admin/simulacion", icon: Clapperboard, roles: ['admin_general', 'admin_negocio', 'moderador_tienda'] as string[] },
 ];
 
 export default function AdminLayout() {

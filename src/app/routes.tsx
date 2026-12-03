@@ -12,6 +12,7 @@ const AdminCodes = lazy(() => import("./AdminCodes"));
 const AdminEmails = lazy(() => import("./AdminEmails"));
 const AdminUsuarios = lazy(() => import("./AdminUsuarios"));
 const AdminGrupos = lazy(() => import("./AdminGrupos"));
+const AdminSimulacion = lazy(() => import("./AdminSimulacion"));
 const Login = lazy(() => import("./Login"));
 const Register = lazy(() => import("./Register"));
 const Bienvenida = lazy(() => import("./Bienvenida"));
@@ -79,6 +80,8 @@ export const router = createBrowserRouter([
       {
         element: <AdminRoute />,
         children: [
+          // Pantalla completa (sin el layout del panel): reutiliza las vistas del paciente.
+          { path: "/admin/simulacion", element: <AdminSimulacion /> },
           {
             element: <AdminLayout />,
             children: [

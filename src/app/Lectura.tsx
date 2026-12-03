@@ -11,11 +11,14 @@ import { planService } from "../services/plan.service";
 import api from "../services/api";
 import type { Leccion, CampoRespuesta } from "../types/api.types";
 import Footer from "../components/layout/Footer";
+import type { ModoSimulacion } from "../components/SimulacionBarra";
 import { useAuth } from "../context/AuthContext";
 import { activityDraftKey, lessonSignature, readActivityDraft, saveActivityDraft, removeActivityDraft, type ActivityDraft } from "../services/activityDraft";
 
 
-export default function Lectura() {
+type SimulacionLectura = ModoSimulacion & { leccion: Leccion; conclusion: string | null };
+
+export default function Lectura({ simulacion }: { simulacion?: SimulacionLectura } = {}) {
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useAuth();
@@ -92,6 +95,13 @@ export default function Lectura() {
   useEffect(() => {
     let active = true;
     const loadLesson = async () => {
+      if (simulacion) {
+        // Simulación de admin: el contenido viene de /admin/simulacion; sin borradores ni envío.
+        setLeccion(simulacion.leccion);
+        setConclusion(simulacion.conclusion);
+        setLoading(false);
+        return;
+      }
       try {
         setLoading(true);
         setLoadError(false);
@@ -136,7 +146,7 @@ export default function Lectura() {
         if (!active) return;
         if (todayData.leccion) {
           if (user) {
-            const key = activityDraftKey(user.id, todayData.leccion.dia_actual);
+            const key = activityDraftKey(user.id, todayData.dia_actual);
             const signature = lessonSignature(todayData.leccion);
             const draft = readActivityDraft(key, signature);
             draftRef.current = {
@@ -146,7 +156,9 @@ export default function Lectura() {
             setAnswers(draftRef.current.data.answers);
             if (draft) setDraftStatus("saved");
           }
-          setLeccion(todayData.leccion);
+          // dia_actual viene en la raíz de /plan/today; lo copiamos a la lección porque la
+          // pantalla de cierre lo usa para saber qué bloque termina.
+          setLeccion({ ...todayData.leccion, dia_actual: todayData.dia_actual });
           setConclusion(todayData.conclusion ?? null);
         } else {
           // Si ya se completó hoy, la lección viene como null en /today.
@@ -182,6 +194,10 @@ export default function Lectura() {
 
   const handleComplete = async () => {
     if (completando || !leccion) return;
+    if (simulacion) {
+      simulacion.onContinuar();
+      return;
+    }
 
     if (leccion.campos_respuesta && leccion.campos_respuesta.length > 0) {
       const faltan = leccion.campos_respuesta.filter(c => {
@@ -390,9 +406,11 @@ export default function Lectura() {
   return (
     <div className="h-dvh flex flex-col bg-background" style={{ fontFamily: "'Inter', sans-serif" }}>
 
+      {simulacion?.barra}
+
       {/* Header */}
       <header className="bg-card border-b border-border px-5 py-3 flex items-center gap-4 flex-shrink-0">
-        <button aria-label="Volver" onClick={() => navigate(returnTo)} className="text-muted-foreground hover:text-foreground transition-colors">
+        <button aria-label="Volver" onClick={() => (simulacion ? simulacion.onVolver() : navigate(returnTo))} className="text-muted-foreground hover:text-foreground transition-colors">
           <ChevronLeft size={20} />
         </button>
         <div className="flex-1 min-w-0">
