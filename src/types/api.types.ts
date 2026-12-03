@@ -164,6 +164,19 @@ export interface ResponderDiaResponse {
   fecha: string;
 }
 
+export type AccionSimulacion = 'avanzar' | 'retroceder' | 'reiniciar';
+
+/** GET/POST /admin/simulacion: vista del día simulado del administrador. */
+export interface SimulacionVista {
+  simulacion: true;
+  dia_actual: number;
+  version: number;
+  cabecera: string | null;
+  conclusion: string | null;
+  contenido_especial: { tipo: string; titulo: string; contenido: any } | null;
+  leccion: Leccion | null;
+}
+
 export interface TodayPlanResponse {
   dia_actual: number;
   completado?: boolean;

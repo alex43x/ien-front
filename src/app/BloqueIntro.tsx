@@ -5,8 +5,12 @@ import { BLOCKS } from "@/constants/program";
 import { useToneColors } from "@/hooks/useToneColors";
 import { planService } from "../services/plan.service";
 import Footer from "../components/layout/Footer";
+import type { ModoSimulacion } from "../components/SimulacionBarra";
 
-export default function BloqueIntro() {
+type ContenidoEspecial = { tipo: string; titulo: string; contenido: any };
+type SimulacionIntro = ModoSimulacion & { cabecera: string | null; contenidoEspecial: ContenidoEspecial | null; diaActual: number };
+
+export default function BloqueIntro({ simulacion }: { simulacion?: SimulacionIntro } = {}) {
   const navigate = useNavigate();
   const [scrollPct, setScrollPct] = useState(0);
   const [noScrollNeeded, setNoScrollNeeded] = useState(false);
@@ -39,6 +43,13 @@ export default function BloqueIntro() {
 
   useEffect(() => {
     const load = async () => {
+      if (simulacion) {
+        setCabecera(simulacion.cabecera);
+        setContenidoEspecial(simulacion.contenidoEspecial);
+        setDiaActual(simulacion.diaActual);
+        setLoading(false);
+        return;
+      }
       try {
         setLoading(true);
         const today = await planService.getTodayPlan();
@@ -314,8 +325,9 @@ export default function BloqueIntro() {
 
   return (
     <div className="h-dvh flex flex-col bg-background" style={{ fontFamily: "'Inter', sans-serif" }}>
+      {simulacion?.barra}
       <header className="bg-card border-b border-border px-5 py-3 flex items-center gap-4 flex-shrink-0">
-        <button onClick={() => navigate("/dashboard")} className="text-muted-foreground hover:text-foreground transition-colors">
+        <button aria-label="Volver" onClick={() => (simulacion ? simulacion.onVolver() : navigate("/dashboard"))} className="text-muted-foreground hover:text-foreground transition-colors">
           <ChevronLeft size={20} />
         </button>
         <div className="flex-1 min-w-0">
@@ -367,7 +379,7 @@ export default function BloqueIntro() {
             <div className={`transition-all duration-500 ${canContinue ? "opacity-100 translate-y-0" : "opacity-40 translate-y-2"}`}>
               <button
                 disabled={!canContinue}
-                onClick={() => navigate("/lectura")}
+                onClick={() => (simulacion ? simulacion.onContinuar() : navigate("/lectura"))}
                 className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-sm font-semibold text-background transition-all hover:opacity-90 disabled:cursor-not-allowed shadow-lg"
                 style={{ backgroundColor: tone.text, color: tone.bg }}>
                 <ArrowRight size={15} /> Continuar a la lección

@@ -7,6 +7,9 @@ import { planService } from "../services/plan.service";
 import Footer from "../components/layout/Footer";
 import { useAuth } from "../context/AuthContext";
 import { activityDraftKey, removeActivityDraft } from "../services/activityDraft";
+import type { ModoSimulacion } from "../components/SimulacionBarra";
+
+type SimulacionCierre = ModoSimulacion & { conclusion: string; diaActual: number };
 
 interface BloqueCierreState {
   diaActual: number;
@@ -14,7 +17,7 @@ interface BloqueCierreState {
   respuesta_usuario?: { id: string; valor: any; tipo: string }[];
 }
 
-export default function BloqueCierre() {
+export default function BloqueCierre({ simulacion }: { simulacion?: SimulacionCierre } = {}) {
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useAuth();
@@ -25,8 +28,8 @@ export default function BloqueCierre() {
   const [error, setError] = useState<string | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
-  const diaActual = navState?.diaActual ?? 5;
-  const conclusion = navState?.conclusion ?? "";
+  const diaActual = simulacion?.diaActual ?? navState?.diaActual ?? 5;
+  const conclusion = simulacion?.conclusion ?? navState?.conclusion ?? "";
   const respuesta_usuario = navState?.respuesta_usuario;
 
   const activeBlock = BLOCKS.find(b => diaActual >= b.start && diaActual <= b.end) ?? BLOCKS[0];
@@ -34,7 +37,7 @@ export default function BloqueCierre() {
 
   // Redirigir si no hay datos
   useEffect(() => {
-    if (!navState?.conclusion) {
+    if (!simulacion && !navState?.conclusion) {
       navigate("/lectura", { replace: true });
     }
   }, []);
@@ -60,6 +63,10 @@ export default function BloqueCierre() {
 
   const handleComplete = async () => {
     if (completando) return;
+    if (simulacion) {
+      simulacion.onContinuar();
+      return;
+    }
     setCompletando(true);
     setError(null);
     try {
@@ -107,6 +114,7 @@ export default function BloqueCierre() {
       className="h-dvh flex flex-col bg-background"
       style={{ fontFamily: "'Inter', sans-serif" }}
     >
+      {simulacion?.barra}
       {/* Header */}
       <header className="bg-card border-b border-border px-5 py-3 flex items-center gap-4 flex-shrink-0">
         <div className="flex-1 min-w-0">

@@ -21,6 +21,8 @@ import {
   ModeradorTiendaItem,
   UpdateModeradorRequest,
   CodigoResponse,
+  SimulacionVista,
+  AccionSimulacion,
 } from '../types/api.types';
 
 // Los listados admin con toResponse devuelven el id en `id` (no `_id`);
@@ -31,6 +33,16 @@ function conId<T extends { id: string }>(items: T[]): Array<Omit<T, 'id'> & { _i
 }
 
 export const adminService = {
+  getSimulacion: async () => {
+    const response = await api.get<SimulacionVista>('/admin/simulacion');
+    return response.data;
+  },
+
+  accionSimulacion: async (accion: AccionSimulacion, version: number) => {
+    const response = await api.post<SimulacionVista>('/admin/simulacion', { accion, version });
+    return response.data;
+  },
+
   getMetrics: async () => {
     const response = await api.get<AdminMetrics[]>('/admin/dashboard/metrics');
     return response.data;
