@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { useNavigate, useParams, useLocation } from "react-router";
 import { ChevronLeft, ChevronDown, ChevronUp, BookOpen, ShieldCheck, Pill, CheckSquare, CheckCircle2, Square, Send, Lightbulb, Star, Calculator } from "lucide-react";
-import { separarSuplementos, urlSuplemento, TEXTO_COMPRA_SUPLEMENTOS } from "@/constants/suplementos";
+import { detalleSuplemento, separarSuplementos, urlSuplemento, TEXTO_COMPRA_SUPLEMENTOS } from "@/constants/suplementos";
 import { useToneColors } from "@/hooks/useToneColors";
 import Secciones from "@/components/ui/Secciones";
 import TablaInfo from "@/components/ui/TablaInfo";
@@ -655,7 +655,7 @@ export default function Lectura({ simulacion }: { simulacion?: SimulacionLectura
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-semibold text-foreground">{sup.nombre}</p>
                         {(sup.dosis || sup.horario) && (
-                          <p className="text-xs text-muted-foreground mt-0.5">{sup.dosis} · {sup.horario}</p>
+                          <p className="text-xs text-muted-foreground mt-0.5">{detalleSuplemento(sup)}</p>
                         )}
                         <p className="text-xs text-muted-foreground mt-1">{sup.beneficio}</p>
                       </div>

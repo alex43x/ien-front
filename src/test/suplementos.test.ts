@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { linksSuplemento, separarSuplementos, urlSuplemento } from "../constants/suplementos";
+import { detalleSuplemento, linksSuplemento, separarSuplementos, urlSuplemento } from "../constants/suplementos";
 
 const tienda = "https://www.vitaminshoppeparaguay.com.py/products/";
 
@@ -39,4 +39,28 @@ test("conserva un suplemento individual y descarta partes vacías", () => {
 test("devuelve la URL de compra solo cuando hay un producto asociado", () => {
   expect(urlSuplemento("Ashwagandha")).toBe(tienda + "ashwagandha-extract-60-capsulas");
   expect(urlSuplemento("Melatonina")).toBeUndefined();
+});
+
+test("reparte la dosis de cada suplemento en las combinaciones (día 12)", () => {
+  const dia12 = [
+    { nombre: "Ashwagandha + Complejo B", dosis: "300mg + 1 cápsula", horario: "Mañana", beneficio: "x" },
+    { nombre: "Magnesio Glicinato + Melatonina", dosis: "400mg + 1-2mg", horario: "Noche", beneficio: "y" },
+  ];
+  expect(separarSuplementos(dia12).map((s) => [s.nombre, detalleSuplemento(s)])).toEqual([
+    ["Ashwagandha", "300mg · Mañana"],
+    ["Complejo B", "1 cápsula · Mañana"],
+    ["Magnesio Glicinato", "400mg · Noche"],
+    ["Melatonina", "1-2mg · Noche"],
+  ]);
+});
+
+test("una dosis sin '+' vale para cada suplemento y se quita el 'c/u'", () => {
+  expect(separarSuplementos([{ ...datos, nombre: "Complejo B + Ashwagandha", dosis: "1 cápsula c/u" }]).map((s) => s.dosis))
+    .toEqual(["1 cápsula", "1 cápsula"]);
+});
+
+test("si la dosis no se puede repartir, no muestra una equivocada", () => {
+  const [a, b] = separarSuplementos([{ ...datos, nombre: "A + B", dosis: "1 + 2 + 3" }]);
+  expect([a.dosis, b.dosis]).toEqual(["", ""]);
+  expect(detalleSuplemento(a)).toBe("Mañana");
 });

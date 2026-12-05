@@ -29,13 +29,31 @@ export function linksSuplemento(nombre: string): { nombre: string; url: string }
   return [...links.values()];
 }
 
-export function separarSuplementos<T extends { nombre: string }>(lista: T[]): T[] {
-  return lista.flatMap((sup) =>
-    sup.nombre.split("+")
-      .map((parte) => parte.trim())
-      .filter(Boolean)
-      .map((nombre) => nombre === sup.nombre ? sup : { ...sup, nombre })
-  );
+// Reparte la dosis de una combinación ("400mg + 1-2mg") entre sus suplementos.
+// Sin "+" la dosis vale para cada uno ("1 cápsula c/u"). Si no se puede repartir
+// con seguridad, se omite: es mejor no mostrar dosis que mostrar una equivocada.
+function repartirDosis(dosis: string, cantidad: number): string[] {
+  const texto = dosis.trim();
+  if (!texto.includes("+")) {
+    const cadaUno = texto.replace(/\s*c\/u\.?$/i, "").trim();
+    return Array(cantidad).fill(cadaUno);
+  }
+  const partes = texto.split("+").map((parte) => parte.trim());
+  return partes.length === cantidad && partes.every(Boolean) ? partes : Array(cantidad).fill("");
+}
+
+export function separarSuplementos<T extends { nombre: string; dosis?: string }>(lista: T[]): T[] {
+  return lista.flatMap((sup) => {
+    const nombres = sup.nombre.split("+").map((parte) => parte.trim()).filter(Boolean);
+    if (nombres.length === 1 && nombres[0] === sup.nombre) return [sup];
+    const dosis = typeof sup.dosis === "string" && nombres.length > 1 ? repartirDosis(sup.dosis, nombres.length) : undefined;
+    return nombres.map((nombre, i) => (dosis ? { ...sup, nombre, dosis: dosis[i] } : { ...sup, nombre }));
+  });
+}
+
+/** "dosis · horario" sin separadores sueltos cuando falta alguno de los dos. */
+export function detalleSuplemento(sup: { dosis?: string; horario?: string }): string {
+  return [sup.dosis, sup.horario].map((v) => v?.trim()).filter(Boolean).join(" · ");
 }
 
 export function urlSuplemento(nombre: string): string | undefined {
