@@ -8,7 +8,7 @@ import {
 
 import { C } from "@/constants/colors";
 import { BLOCKS } from "@/constants/program";
-import { separarSuplementos, urlSuplemento, TEXTO_COMPRA_SUPLEMENTOS } from "@/constants/suplementos";
+import { detalleSuplemento, separarSuplementos, urlSuplemento, TEXTO_COMPRA_SUPLEMENTOS } from "@/constants/suplementos";
 import type { Tone } from "@/constants/colors";
 import TestInicialResultados from "@/components/TestInicialResultados";
 import ActividadesDiariasLista from "@/components/ActividadesDiariasLista";
@@ -131,7 +131,7 @@ function SupplementItem({ sup, checked, onToggle, gray }: { sup: any; checked: b
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-xs font-semibold text-foreground truncate">{sup.nombre}</p>
-        <p className="text-[10px] font-mono text-muted-foreground">{sup.dosis} · {sup.horario}</p>
+        <p className="text-[10px] font-mono text-muted-foreground">{detalleSuplemento(sup)}</p>
       </div>
       <button
         aria-label={`${checked ? "Desmarcar" : "Marcar"} ${sup.nombre}`}
